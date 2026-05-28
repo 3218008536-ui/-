@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>黄天豪 - 视觉设计作品集</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg-primary: #0A0A0A;
+            --bg-secondary: #0F0F0F;
+            --bg-card: #141414;
+            --text-primary: #FFFFFF;
+            --text-secondary: #999999;
+            --text-tertiary: #666666;
+            --border: #222222;
+            --accent: #FFFFFF;
+        }
+
+        body {
+            font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: var(--bg-primary); }
+        ::-webkit-scrollbar-thumb { background: #2A2A2A; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #444; }
+
+        /* ===== 几何背景画布 ===== */
+        #bg-canvas {
+            position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0; pointer-events: none;
+        }
+
+        /* 内容层 */
+        .content-layer { position: relative; z-index: 1; }
+
+        /* ===== 加载动画 ===== */
+        .loader {
+            position: fixed; inset: 0; background: var(--bg-primary);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 10000; transition: opacity 0.5s, visibility 0.5s;
+        }
+        .loader.hidden { opacity: 0; visibility: hidden; }
+        .loader-line {
+            width: 40px; height: 1px;
+            background: var(--accent);
+            animation: loaderPulse 1.2s ease-in-out infinite;
+        }
+        @keyframes loaderPulse {
+            0%, 100% { opacity: 0.3; transform: scaleX(1); }
+            50% { opacity: 1; transform: scaleX(2.5); }
+        }
+
+        /* ===== 导航 ===== */
+        nav {
+            position: fixed; top: 0; width: 100%; z-index: 1000;
+            padding: 1.5rem 4rem;
+            background: rgba(10,10,10,0.9);
+            backdrop-filter: blur(20px);
+            display: flex; justify-content: space-between; align-items: center;
+            transition: all 0.3s ease;
+        }
+        nav.scrolled { padding: 1rem 4rem; border-bottom: 1px solid #1A1A1A; }
+        .nav-logo { font-size: 1.6rem; font-weight: 500; letter-spacing: 0.3em; cursor: pointer; }
+        .nav-links { display: flex; gap: 3rem; list-style: none; }
+        .nav-links a {
+            text-decoration: none; color: var(--text-secondary);
+            font-size: 0.85rem; letter-spacing: 0.12em;
+            transition: color 0.3s; position: relative;
+        }
+        .nav-links a::after {
+            content: ''; position: absolute; bottom: -4px; left: 0;
+            width: 0; height: 1px; background: var(--accent); transition: width 0.3s;
+        }
+        .nav-links a:hover { color: var(--text-primary); }
+        .nav-links a:hover::after { width: 100%; }
+
+        /* ===== Hero ===== */
+        .hero {
+            min-height: 100vh;
+            display: flex; align-items: center; justify-content: center;
+            position: relative; overflow: hidden;
+        }
+        .hero-content { text-align: center; animation: fadeInUp 1s ease-out; }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .hero h1 {
+            font-size: 4rem; font-weight: 300;
+            letter-spacing: 0.25em; margin-bottom: 1.5rem;
+        }
+        .hero-subtitle {
+            font-size: 1rem; font-weight: 300; letter-spacing: 0.25em;
+            color: var(--text-secondary); margin-bottom: 2rem;
+        }
+        .hero-line { width: 40px; height: 1px; background: var(--accent); margin: 2rem auto; }
+        .hero-desc {
+            font-size: 0.9rem; font-weight: 300; color: var(--text-tertiary);
+            letter-spacing: 0.1em; max-width: 500px; margin: 0 auto; line-height: 2;
+        }
+
+        /* ===== 个人介绍区域 ===== */
+        .profile-section {
+            padding: 5rem 4rem;
+            background: var(--bg-secondary);
+            position: relative;
+        }
+        .profile-container {
+            max-width: 1100px; margin: 0 auto;
+            display: grid; grid-template-columns: 320px 1fr;
+            gap: 4rem; align-items: start;
+        }
+        .profile-photo-wrap {
+            position: sticky; top: 120px;
+        }
+        .profile-photo {
+            width: 100%; aspect-ratio: 3/4; object-fit: cover;
+            border: 1px solid var(--border);
+            filter: grayscale(15%) contrast(1.05);
+            transition: filter 0.4s;
+        }
+        .profile-photo:hover { filter: grayscale(0%) contrast(1.02); }
+        .profile-photo-caption {
+            text-align: center; margin-top: 1rem;
+            font-size: 0.75rem; color: var(--text-tertiary);
+            letter-spacing: 0.1em; font-weight: 300;
+        }
+
+        .profile-info { color: var(--text-secondary); }
+        .profile-name {
+            font-size: 2.2rem; font-weight: 300;
+            letter-spacing: 0.2em; color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+        .profile-role {
+            font-size: 0.85rem; letter-spacing: 0.15em;
+            color: var(--text-tertiary); margin-bottom: 2rem;
+            font-weight: 300;
+        }
+        .profile-bio {
+            font-size: 0.95rem; line-height: 2; font-weight: 300;
+            margin-bottom: 2.5rem; color: var(--text-secondary);
+        }
+        .profile-section-title {
+            font-size: 0.75rem; letter-spacing: 0.2em;
+            color: var(--text-tertiary); text-transform: uppercase;
+            margin-bottom: 1.2rem; margin-top: 2.5rem; font-weight: 400;
+        }
+        .profile-section-title:first-of-type { margin-top: 0; }
+
+        /* 教育 */
+        .edu-block {
+            padding: 1.5rem; border: 1px solid var(--border);
+            margin-bottom: 1rem; transition: border-color 0.3s;
+        }
+        .edu-block:hover { border-color: #444; }
+        .edu-block .school {
+            font-size: 0.95rem; color: var(--text-primary);
+            font-weight: 400; margin-bottom: 0.3rem;
+        }
+        .edu-block .major {
+            font-size: 0.8rem; color: var(--text-secondary);
+            font-weight: 300; margin-bottom: 0.2rem;
+        }
+        .edu-block .period {
+            font-size: 0.75rem; color: var(--text-tertiary);
+            font-weight: 300;
+        }
+
+        /* 技能 */
+        .skill-tags {
+            display: flex; flex-wrap: wrap; gap: 0.6rem;
+        }
+        .skill-tag {
+            padding: 0.5rem 1.2rem; border: 1px solid var(--border);
+            color: var(--text-secondary); font-size: 0.8rem;
+            letter-spacing: 0.08em; transition: all 0.3s ease;
+        }
+        .skill-tag:hover {
+            border-color: var(--text-primary);
+            color: var(--text-primary);
+            background: #1A1A1A;
+        }
+
+        /* 经历时间线 */
+        .exp-item { border-left: 1px solid var(--border); padding-left: 1.5rem; margin-bottom: 2rem; transition: border-color 0.3s; }
+        .exp-item:hover { border-color: #555; }
+        .exp-item .exp-company { font-size: 0.95rem; color: var(--text-primary); font-weight: 400; }
+        .exp-item .exp-role { font-size: 0.8rem; color: var(--text-secondary); font-weight: 300; margin: 0.3rem 0 0.5rem; }
+        .exp-item .exp-period { font-size: 0.75rem; color: var(--text-tertiary); font-weight: 300; margin-bottom: 0.5rem; }
+        .exp-item .exp-desc { font-size: 0.82rem; color: var(--text-tertiary); font-weight: 300; line-height: 1.8; }
+
+        /* 荣誉 */
+        .award-list { list-style: none; }
+        .award-list li { font-size: 0.85rem; color: var(--text-secondary); font-weight: 300; padding: 0.5rem 0; border-bottom: 1px solid #181818; }
+
+        /* ===== Section 标题 ===== */
+        .section-header { text-align: center; padding: 5rem 0 2rem; }
+        .section-title {
+            font-size: 2rem; font-weight: 300; letter-spacing: 0.2em;
+            display: inline-block; position: relative;
+        }
+        .section-title::after {
+            content: ''; position: absolute; bottom: -8px; left: 50%;
+            transform: translateX(-50%); width: 30px; height: 1px; background: var(--accent);
+        }
+        .section-subtitle {
+            font-size: 0.8rem; color: var(--text-tertiary);
+            letter-spacing: 0.2em; margin-top: 1.5rem; font-weight: 300;
+        }
+
+        /* 筛选 */
+        .filter-section { padding: 1rem 4rem 3rem; text-align: center; }
+        .filter-buttons { display: flex; justify-content: center; gap: 0.8rem; flex-wrap: wrap; }
+        .filter-btn {
+            padding: 0.6rem 1.5rem; border: 1px solid var(--border);
+            background: transparent; color: var(--text-secondary);
+            font-size: 0.8rem; letter-spacing: 0.1em; cursor: pointer;
+            transition: all 0.3s ease; font-family: inherit;
+        }
+        .filter-btn:hover { border-color: var(--text-secondary); color: var(--text-primary); }
+        .filter-btn.active { background: var(--text-primary); color: var(--bg-primary); border-color: var(--text-primary); }
+
+        /* 作品网格 */
+        .works-section { padding: 2rem 4rem 6rem; }
+        .works-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem; max-width: 1400px; margin: 0 auto;
+        }
+        .work-item {
+            position: relative; overflow: hidden; cursor: pointer;
+            transition: all 0.4s ease; aspect-ratio: 4/3;
+            background: var(--bg-card); border: 1px solid var(--border);
+        }
+        .work-item:hover { transform: translateY(-4px); border-color: #444; }
+        .work-item img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+        .work-item:hover img { transform: scale(1.03); }
+        .work-overlay {
+            position: absolute; inset: 0;
+            background: rgba(0,0,0,0.85);
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            opacity: 0; transition: opacity 0.35s ease;
+        }
+        .work-item:hover .work-overlay { opacity: 1; }
+        .work-overlay h3 { font-size: 1.1rem; font-weight: 400; letter-spacing: 0.12em; margin-bottom: 0.5rem; }
+        .work-overlay p { font-size: 0.8rem; color: #888; font-weight: 300; }
+        .category-label {
+            position: absolute; top: 0.8rem; left: 0.8rem;
+            padding: 0.3rem 0.8rem;
+            background: rgba(0,0,0,0.75); backdrop-filter: blur(4px);
+            color: #aaa; font-size: 0.7rem; letter-spacing: 0.08em; z-index: 5;
+        }
+
+        .placeholder-card { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .placeholder-icon { font-size: 2.2rem; margin-bottom: 0.8rem; opacity: 0.4; }
+        .placeholder-text { font-size: 0.8rem; color: #555; font-weight: 300; letter-spacing: 0.08em; text-align: center; }
+
+        /* 占位卡色调 */
+        .bg-1 { background: #1A1A1A; } .bg-2 { background: #202020; }
+        .bg-3 { background: #161616; } .bg-4 { background: #242424; }
+        .bg-5 { background: #1C1C1C; } .bg-6 { background: #2A2A2A; }
+        .bg-7 { background: #181818; } .bg-8 { background: #262626; }
+        .bg-9 { background: #1E1E1E; } .bg-10 { background: #222222; }
+
+        /* 视频 */
+        .video-section { padding: 4rem 4rem 6rem; background: var(--bg-secondary); }
+        .video-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 2rem; max-width: 1400px; margin: 0 auto; }
+        .video-item {
+            position: relative; overflow: hidden;
+            background: var(--bg-card); border: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+        .video-item:hover { transform: translateY(-4px); border-color: #444; }
+        .video-item video { width: 100%; display: block; }
+        .video-info { padding: 1.5rem; }
+        .video-info h3 { font-size: 1rem; font-weight: 400; letter-spacing: 0.1em; margin-bottom: 0.5rem; }
+        .video-info p { font-size: 0.8rem; color: var(--text-tertiary); font-weight: 300; }
+        .video-placeholder {
+            width: 100%; aspect-ratio: 16/9;
+            display: flex; align-items: center; justify-content: center; flex-direction: column;
+            border: 1px dashed #2A2A2A; background: var(--bg-card); transition: border-color 0.3s;
+        }
+        .video-placeholder:hover { border-color: #555; }
+
+        /* 联系 */
+        .contact-section { padding: 6rem 4rem; background: var(--bg-primary); text-align: center; }
+        .contact-section h2 { font-size: 2rem; font-weight: 300; letter-spacing: 0.15em; margin-bottom: 1rem; }
+        .contact-section > p { font-size: 0.9rem; font-weight: 300; color: var(--text-tertiary); letter-spacing: 0.1em; margin-bottom: 3rem; }
+        .contact-info { display: flex; justify-content: center; gap: 4rem; flex-wrap: wrap; max-width: 900px; margin: 0 auto; }
+        .contact-item {
+            text-align: center; padding: 1.5rem 2.5rem;
+            border: 1px solid var(--border); min-width: 200px;
+            transition: all 0.3s ease;
+        }
+        .contact-item:hover { border-color: #444; background: #0F0F0F; }
+        .contact-item h4 { font-size: 0.75rem; font-weight: 400; letter-spacing: 0.15em; color: var(--text-tertiary); margin-bottom: 0.8rem; text-transform: uppercase; }
+        .contact-item p { font-size: 0.9rem; font-weight: 300; }
+
+        /* 页脚 */
+        footer {
+            padding: 2.5rem 2rem; background: #050505; text-align: center;
+            font-size: 0.8rem; font-weight: 300; color: var(--text-tertiary); letter-spacing: 0.1em;
+        }
+
+        /* 动画 */
+        .fade-in { opacity: 0; transform: translateY(20px); transition: opacity 0.7s ease, transform 0.7s ease; }
+        .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            nav { padding: 1rem 2rem; }
+            nav.scrolled { padding: 0.8rem 2rem; }
+            .nav-links { gap: 1.2rem; }
+            .nav-links a { font-size: 0.75rem; }
+            .hero h1 { font-size: 2.2rem; }
+            .hero-subtitle { font-size: 0.85rem; }
+            .profile-section { padding: 3rem 1.5rem; }
+            .profile-container { grid-template-columns: 1fr; gap: 2rem; }
+            .profile-photo-wrap { position: static; max-width: 260px; margin: 0 auto; }
+            .works-section, .video-section { padding: 3rem 1.5rem; }
+            .works-grid { grid-template-columns: 1fr; }
+            .video-grid { grid-template-columns: 1fr; }
+            .contact-section { padding: 4rem 1.5rem; }
+            .contact-info { gap: 1.5rem; }
+            .section-title { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="loader" id="loader"><div class="loader-line"></div></div>
+
+    <!-- 几何背景 -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- 内容层 -->
+    <div class="content-layer">
+
+        <nav id="navbar">
+            <div class="nav-logo" onclick="scrollToTop()">HTH</div>
+            <ul class="nav-links">
+                <li><a href="#profile">关于</a></li>
+                <li><a href="#works">平面</a></li>
+                <li><a href="#video">视频</a></li>
+                <li><a href="#contact">联系</a></li>
+            </ul>
+        </nav>
+
+        <!-- Hero -->
+        <section class="hero">
+            <div class="hero-content">
+                <h1>黄天豪</h1>
+                <div class="hero-line"></div>
+                <p class="hero-subtitle">视觉传达设计 / 影像创作者</p>
+                <p class="hero-desc">以极简的视觉语言传递清晰的创意表达<br>在秩序与张力之间寻找平衡</p>
+            </div>
+        </section>
+
+        <!-- 个人介绍 -->
+        <section id="profile" class="profile-section">
+            <div class="section-header fade-in">
+                <h2 class="section-title">关于我</h2>
+                <p class="section-subtitle">ABOUT ME</p>
+            </div>
+            <div class="profile-container">
+                <div class="profile-photo-wrap fade-in">
+                    <img class="profile-photo" src="geren.png" alt="黄天豪">
+                    <p class="profile-photo-caption">视觉传达设计 · 广东培正学院</p>
+                </div>
+                <div class="profile-info fade-in">
+                    <div class="profile-name">黄天豪</div>
+                    <div class="profile-role">视觉传达设计师 / 影像创作者 / 2004.04</div>
+                    <p class="profile-bio">
+                        具备摄影摄像、短视频剪辑、商业视觉设计及新媒体内容制作经验，熟悉构图、运镜、素材整理与后期剪辑全流程。能熟练使用 Pr、剪映、达芬奇、Ps、Ai 等工具，执行力强、上手快，对画面质感和视频节奏有敏锐的感知力。
+                    </p>
+
+                    <p class="profile-section-title">教育背景</p>
+                    <div class="edu-block">
+                        <div class="school">广东培正学院</div>
+                        <div class="major">视觉传达设计专业 · 综合排名专业第一</div>
+                        <div class="period">2023.09 ~ 2026.06</div>
+                    </div>
+                    <p style="font-size:0.8rem;color:var(--text-tertiary);font-weight:300;line-height:1.8;">
+                        主修：构成基础、艺术导论、视听语言、摄像基础、广告摄影、三维动画设计、影视广告等<br>
+                        辅修：AI辅助平面设计、AIGC辅助动画与视频设计
+                    </p>
+
+                    <p class="profile-section-title">专业技能</p>
+                    <div class="skill-tags">
+                        <span class="skill-tag">Photoshop</span>
+                        <span class="skill-tag">Illustrator</span>
+                        <span class="skill-tag">Premiere Pro</span>
+                        <span class="skill-tag">DaVinci</span>
+                        <span class="skill-tag">剪映</span>
+                        <span class="skill-tag">Office</span>
+                        <span class="skill-tag">AIGC</span>
+                        <span class="skill-tag">摄影摄像</span>
+                        <span class="skill-tag">版式设计</span>
+                        <span class="skill-tag">动态图形</span>
+                    </div>
+
+                    <p class="profile-section-title">实践经历</p>
+                    <div class="exp-item">
+                        <div class="exp-company">广州凡岛网络科技有限公司</div>
+                        <div class="exp-role">视频剪辑实习生</div>
+                        <div class="exp-period">2025.01 ~ 2026.03</div>
+                        <p class="exp-desc">参与 ON 个护品牌短视频素材制作与电商投放数据复盘，累计产出短视频素材 374 条。个人参与项目累计成交金额约 61.4 万元，整体支付 ROI 约 1.4。探索 AIGC 带货素材测试，总结竖屏构图、产品比例、水印处理等优化要点。</p>
+                    </div>
+                    <div class="exp-item">
+                        <div class="exp-company">广州艺联广告有限公司</div>
+                        <div class="exp-role">拍摄剪辑助理</div>
+                        <div class="exp-period">2025.06 ~ 2025.09</div>
+                        <p class="exp-desc">参与空气消毒机、手机壳、TK枕头、绿幕访谈、锦华月饼等商业项目制作，累计跟进项目 16 项，参与剪辑/修改视频素材 30+ 条，覆盖产品展示、活动记录、短视频拍摄等内容类型。</p>
+                    </div>
+                    <div class="exp-item">
+                        <div class="exp-company">花都青年通讯社</div>
+                        <div class="exp-role">动画与摄影部部长</div>
+                        <div class="exp-period">2025.10 ~ 至今</div>
+                        <p class="exp-desc">负责部门日常统筹与项目执行，参与区级融媒体视频宣传、花山小镇、百千万工程、景区宣传、青年人才宣传等内容制作，统筹项目沟通、脚本策划、拍摄排期、后期剪辑及成片交付。</p>
+                    </div>
+
+                    <p class="profile-section-title">荣誉奖项</p>
+                    <ul class="award-list">
+                        <li>广东培正学院史带奖学金三等奖</li>
+                        <li>广东培正学院"三好学生"</li>
+                        <li>广东培正学院"实践之星"等校级7项</li>
+                        <li>中国大学生广告艺术节（学院奖）入围奖</li>
+                        <li>艺韵家乡 — 庆祝新中国75周年华诞视频组优秀奖</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 平面作品 -->
+        <section id="works">
+            <div class="section-header fade-in">
+                <h2 class="section-title">平面作品</h2>
+                <p class="section-subtitle">PLANE WORKS</p>
+            </div>
+            <div class="filter-section fade-in">
+                <div class="filter-buttons">
+                    <button class="filter-btn active" data-filter="all">全部</button>
+                    <button class="filter-btn" data-filter="static">静态平面</button>
+                    <button class="filter-btn" data-filter="dynamic">动态平面</button>
+                    <button class="filter-btn" data-filter="ai">AI技术</button>
+                </div>
+            </div>
+            <div class="works-section">
+                <div class="works-grid">
+                    <div class="work-item fade-in placeholder-card bg-1" data-category="static"><span class="category-label">静态平面</span><div class="placeholder-icon">+</div><div class="placeholder-text">上传作品</div></div>
+                    <div class="work-item fade-in placeholder-card bg-2" data-category="static"><span class="category-label">静态平面</span><div class="placeholder-icon">+</div><div class="placeholder-text">上传作品</div></div>
+                    <div class="work-item fade-in placeholder-card bg-3" data-category="static"><span class="category-label">静态平面</span><div class="placeholder-icon">+</div><div class="placeholder-text">上传作品</div></div>
+                    <div class="work-item fade-in placeholder-card bg-4" data-category="static"><span class="category-label">静态平面</span><div class="placeholder-icon">+</div><div class="placeholder-text">上传作品</div></div>
+                    <div class="work-item fade-in placeholder-card bg-5" data-category="dynamic"><span class="category-label">动态平面</span><div class="placeholder-icon">+</div><div class="placeholder-text">上传动态作品</div></div>
+                    <div class="work-item fade-in placeholder-card bg-6" data-category="dynamic"><span class="category-label">动态平面</span><div class="placeholder-icon">+</div><div class="placeholder-text">上传动态作品</div></div>
+                    <div class="work-item fade-in placeholder-card bg-7" data-category="ai"><span class="category-label">AI技术</span><div class="placeholder-icon">+</div><div class="placeholder-text">上传AI作品</div></div>
+                    <div class="work-item fade-in placeholder-card bg-8" data-category="ai"><span class="category-label">AI技术</span><div class="placeholder-icon">+</div><div class="placeholder-text">上传AI作品</div></div>
+                    <div class="work-item fade-in placeholder-card bg-9" data-category="ai"><span class="category-label">AI技术</span><div class="placeholder-icon">+</div><div class="placeholder-text">上传AI作品</div></div>
+                    <div class="work-item fade-in placeholder-card bg-10" data-category="ai"><span class="category-label">AI技术</span><div class="placeholder-icon">+</div><div class="placeholder-text">上传AI作品</div></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 视频作品 -->
+        <section id="video">
+            <div class="section-header fade-in">
+                <h2 class="section-title">视频作品</h2>
+                <p class="section-subtitle">VIDEO WORKS</p>
+            </div>
+            <div class="filter-section fade-in">
+                <div class="filter-buttons">
+                    <button class="filter-btn active" data-filter="all">全部</button>
+                    <button class="filter-btn" data-filter="school">在校作品</button>
+                    <button class="filter-btn" data-filter="practice">个人实践</button>
+                </div>
+            </div>
+            <div class="video-section">
+                <div class="video-grid">
+                    <div class="video-item fade-in" data-category="school"><span class="category-label">在校作品</span><div class="video-placeholder"><div class="placeholder-icon">+</div><div class="placeholder-text">上传视频 · MP4</div></div><div class="video-info"><h3>在校作品 01</h3><p>作品简介</p></div></div>
+                    <div class="video-item fade-in" data-category="school"><span class="category-label">在校作品</span><div class="video-placeholder"><div class="placeholder-icon">+</div><div class="placeholder-text">上传视频 · MP4</div></div><div class="video-info"><h3>在校作品 02</h3><p>作品简介</p></div></div>
+                    <div class="video-item fade-in" data-category="school"><span class="category-label">在校作品</span><div class="video-placeholder"><div class="placeholder-icon">+</div><div class="placeholder-text">上传视频 · MP4</div></div><div class="video-info"><h3>在校作品 03</h3><p>作品简介</p></div></div>
+                    <div class="video-item fade-in" data-category="practice"><span class="category-label">个人实践</span><div class="video-placeholder"><div class="placeholder-icon">+</div><div class="placeholder-text">上传视频 · MP4</div></div><div class="video-info"><h3>个人实践 01</h3><p>作品简介</p></div></div>
+                    <div class="video-item fade-in" data-category="practice"><span class="category-label">个人实践</span><div class="video-placeholder"><div class="placeholder-icon">+</div><div class="placeholder-text">上传视频 · MP4</div></div><div class="video-info"><h3>个人实践 02</h3><p>作品简介</p></div></div>
+                    <div class="video-item fade-in" data-category="practice"><span class="category-label">个人实践</span><div class="video-placeholder"><div class="placeholder-icon">+</div><div class="placeholder-text">上传视频 · MP4</div></div><div class="video-info"><h3>个人实践 03</h3><p>作品简介</p></div></div>
+                    <div class="video-item fade-in" data-category="practice"><span class="category-label">个人实践</span><div class="video-placeholder"><div class="placeholder-icon">+</div><div class="placeholder-text">上传视频 · MP4</div></div><div class="video-info"><h3>个人实践 04</h3><p>作品简介</p></div></div>
+                    <div class="video-item fade-in" data-category="practice"><span class="category-label">个人实践</span><div class="video-placeholder"><div class="placeholder-icon">+</div><div class="placeholder-text">上传视频 · MP4</div></div><div class="video-info"><h3>个人实践 05</h3><p>作品简介</p></div></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 联系 -->
+        <section id="contact" class="contact-section">
+            <h2 class="fade-in">联系与合作</h2>
+            <p class="fade-in">CONTACT</p>
+            <div class="contact-info fade-in">
+                <div class="contact-item"><h4>EMAIL</h4><p>3218008536@qq.com</p></div>
+                <div class="contact-item"><h4>WECHAT</h4><p>az17308643681</p></div>
+                <div class="contact-item"><h4>PHONE</h4><p>173-0864-3681</p></div>
+            </div>
+        </section>
+
+        <footer>
+            <p>© 2024 黄天豪 · 视觉传达设计作品集</p>
+        </footer>
+
+    </div>
+
+    <!-- 几何背景脚本 -->
+    <script>
+    (function() {
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let w, h;
+        let mouseX = 0, mouseY = 0;
+        let t = 0;
+
+        function resize() {
+            w = canvas.width = window.innerWidth;
+            h = canvas.height = window.innerHeight;
+        }
+        resize();
+        window.addEventListener('resize', resize);
+
+        document.addEventListener('mousemove', function(e) {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+        });
+
+        function draw() {
+            ctx.clearRect(0, 0, w, h);
+            t += 0.003;
+
+            const mx = (mouseX / w - 0.5) * 30;
+            const my = (mouseY / h - 0.5) * 30;
+
+            ctx.strokeStyle = 'rgba(255,255,255,0.03)';
+            ctx.lineWidth = 1;
+
+            // 大面积圆形
+            for (let i = 0; i < 5; i++) {
+                const cx = w * (0.15 + i * 0.18) + mx * (i % 2 === 0 ? 1 : -1) * 0.5;
+                const cy = h * (0.2 + (i % 3) * 0.25) + my * (i % 3 === 0 ? 1 : -1) * 0.5;
+                const r = Math.min(w, h) * (0.3 + i * 0.02) + Math.sin(t + i) * 20;
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+
+            // 旋转细线
+            for (let i = 0; i < 3; i++) {
+                const cx = w * 0.5 + mx * 0.3;
+                const cy = h * 0.5 + my * 0.3;
+                const angle = t * 0.4 + (i * Math.PI * 2 / 3);
+                const len = Math.min(w, h) * 0.8;
+                ctx.strokeStyle = 'rgba(255,255,255,0.02)';
+                ctx.beginPath();
+                ctx.moveTo(cx + Math.cos(angle) * len * 0.2, cy + Math.sin(angle) * len * 0.2);
+                ctx.lineTo(cx + Math.cos(angle) * len, cy + Math.sin(angle) * len);
+                ctx.stroke();
+            }
+
+            // 小网格
+            ctx.strokeStyle = 'rgba(255,255,255,0.025)';
+            const gridSize = 80;
+            const offsetX = (mx * 0.3) % gridSize;
+            const offsetY = (my * 0.3) % gridSize;
+            for (let x = -gridSize + offsetX; x < w + gridSize; x += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, h);
+                ctx.stroke();
+            }
+            for (let y = -gridSize + offsetY; y < h + gridSize; y += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(w, y);
+                ctx.stroke();
+            }
+
+            // 装饰性小圆点
+            ctx.fillStyle = 'rgba(255,255,255,0.04)';
+            const dots = [
+                [0.12, 0.15], [0.88, 0.25], [0.08, 0.78], [0.92, 0.72],
+                [0.35, 0.85], [0.65, 0.08], [0.78, 0.55], [0.22, 0.45]
+            ];
+            dots.forEach(function(d) {
+                const dx = w * d[0] + mx * 0.5;
+                const dy = h * d[1] + my * 0.5;
+                ctx.beginPath();
+                ctx.arc(dx, dy, 3 + Math.sin(t * 2 + d[0] * 10) * 1, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // 水平/垂直装饰线
+            ctx.strokeStyle = 'rgba(255,255,255,0.015)';
+            for (let i = -1; i <= 1; i += 2) {
+                const ly = h * 0.5 + i * 100 + my * 0.2;
+                ctx.beginPath();
+                ctx.moveTo(0, ly);
+                ctx.lineTo(w, ly);
+                ctx.stroke();
+            }
+
+            requestAnimationFrame(draw);
+        }
+        draw();
+    })();
+    </script>
+
+    <!-- 主交互脚本 -->
+    <script>
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                document.getElementById('loader').classList.add('hidden');
+            }, 600);
+        });
+
+        // 滚动动画
+        var observer = new IntersectionObserver(function(entries) {
+            entries.forEach(function(e) {
+                if (e.isIntersecting) e.target.classList.add('visible');
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
+        document.querySelectorAll('.fade-in').forEach(function(el) { observer.observe(el); });
+
+        // 导航
+        var navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', function() {
+            navbar.classList.toggle('scrolled', window.pageYOffset > 80);
+        });
+
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(function(a) {
+            a.addEventListener('click', function(e) {
+                e.preventDefault();
+                var t = document.querySelector(this.getAttribute('href'));
+                if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+
+        function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+        // 平面筛选
+        (function() {
+            var btns = document.querySelectorAll('#works .filter-btn');
+            var items = document.querySelectorAll('.work-item');
+            btns.forEach(function(b) {
+                b.addEventListener('click', function() {
+                    btns.forEach(function(x) { x.classList.remove('active'); });
+                    b.classList.add('active');
+                    var f = b.dataset.filter;
+                    items.forEach(function(item) {
+                        var c = item.dataset.category;
+                        if (f === 'all' || c === f) {
+                            item.style.display = 'block';
+                            requestAnimationFrame(function() {
+                                item.style.opacity = '1';
+                                item.style.transform = 'scale(1)';
+                            });
+                        } else {
+                            item.style.opacity = '0';
+                            item.style.transform = 'scale(0.95)';
+                            setTimeout(function() { item.style.display = 'none'; }, 300);
+                        }
+                    });
+                });
+            });
+        })();
+
+        // 视频筛选
+        (function() {
+            var btns = document.querySelectorAll('#video .filter-btn');
+            var items = document.querySelectorAll('.video-item');
+            btns.forEach(function(b) {
+                b.addEventListener('click', function() {
+                    btns.forEach(function(x) { x.classList.remove('active'); });
+                    b.classList.add('active');
+                    var f = b.dataset.filter;
+                    items.forEach(function(item) {
+                        var c = item.dataset.category;
+                        if (f === 'all' || c === f) {
+                            item.style.display = 'block';
+                            requestAnimationFrame(function() {
+                                item.style.opacity = '1';
+                                item.style.transform = 'scale(1)';
+                            });
+                        } else {
+                            item.style.opacity = '0';
+                            item.style.transform = 'scale(0.95)';
+                            setTimeout(function() { item.style.display = 'none'; }, 300);
+                        }
+                    });
+                });
+            });
+        })();
+    </script>
+</body>
+</html>
